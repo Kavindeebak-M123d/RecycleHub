@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # ReCycleHub
 
 ReCycleHub is a responsive waste exchange platform connecting people with recyclable materials to local collectors. Confirmed collections award **10 points per kilogram** to both the provider and collector.
@@ -81,3 +82,6 @@ The frontend build is written to `frontend/dist`.
 - MongoDB must be available; the API exits with an explicit startup error if it cannot connect.
 - Uploaded images are stored locally under `backend/uploads` and are excluded from Git. For a multi-instance production deployment, replace local storage with an authenticated object-storage provider.
 - This starter includes backend validation, bcrypt password hashing, JWT HttpOnly cookies, role authorization, Helmet, CORS allowlisting, API rate limiting and restricted image upload types/size. Deploy behind HTTPS and configure secrets and origin allowlists for your environment.
+=======
+# RecycleHub
+>>>>>>> 0a5673034de5a331904b5c78d638db1499fb1b40
