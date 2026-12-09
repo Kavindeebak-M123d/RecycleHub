@@ -1,7 +1,5 @@
-node_modules/
-frontend/dist/
-backend/uploads/*
-!backend/uploads/.gitkeep
-backend/.env
-.DS_Store
-npm-debug.log*
+﻿node_modules/
+dist/
+.env
+.env.*
+!.env.example
