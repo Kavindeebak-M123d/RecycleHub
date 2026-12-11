@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # ReCycleHub
 
 ReCycleHub is a responsive waste exchange platform connecting people with recyclable materials to local collectors. Confirmed collections award **10 points per kilogram** to both the provider and collector.
@@ -14,14 +13,14 @@ ReCycleHub/
 ## Requirements
 
 - Node.js 20.19 or newer and npm
-- MongoDB Community Server or a MongoDB Atlas connection
+- A MongoDB Atlas cluster
 
 ## Setup
 
 From this directory:
 
-1. Copy `backend/.env.example` to `backend/.env` and set `MONGODB_URI`, a random `JWT_SECRET` of at least 32 characters, and the frontend URL.
-2. Copy `frontend/.env.example` to `frontend/.env` if the API is not at `http://localhost:5000/api`.
+1. Copy `backend/.env.example` to `backend/.env`. Replace the `MONGODB_URI` placeholder with your Atlas connection string and keep the database name `recyclehub` in its path. Also set a random `JWT_SECRET` of at least 32 characters and the frontend URL.
+2. Set `VITE_API_URL` in `frontend/.env` to the API URL ending in `/api` (use `http://localhost:5000/api` for local development).
 3. Install and start:
 
 ```bash
@@ -82,6 +81,24 @@ The frontend build is written to `frontend/dist`.
 - MongoDB must be available; the API exits with an explicit startup error if it cannot connect.
 - Uploaded images are stored locally under `backend/uploads` and are excluded from Git. For a multi-instance production deployment, replace local storage with an authenticated object-storage provider.
 - This starter includes backend validation, bcrypt password hashing, JWT HttpOnly cookies, role authorization, Helmet, CORS allowlisting, API rate limiting and restricted image upload types/size. Deploy behind HTTPS and configure secrets and origin allowlists for your environment.
-=======
-# RecycleHub
->>>>>>> 0a5673034de5a331904b5c78d638db1499fb1b40
+
+## Render and Vercel deployment
+
+### Render API
+
+- Root directory: `backend`
+- Runtime: Node
+- Build command: `npm ci`
+- Start command: `npm start`
+- Set `NODE_ENV=production`, `MONGODB_URI`, `JWT_SECRET` (at least 32 characters), and `CLIENT_URL` (the Vercel site origin, without a trailing slash).
+- Render supplies `PORT`; do not set a fixed production port.
+
+### Vercel frontend
+
+- Root directory: `frontend`
+- Framework preset: Vite
+- Build command: `npm run build`
+- Output directory: `dist`
+- Set `VITE_API_URL` to the Render API URL ending in `/api`, then redeploy.
+
+The frontend production build rejects a missing or localhost `VITE_API_URL`. The backend enables credentialed CORS only for `CLIENT_URL` in production and uses secure cross-site authentication cookies. Keep uploaded image persistence in mind: Render's local filesystem is ephemeral unless persistent storage or object storage is configured.

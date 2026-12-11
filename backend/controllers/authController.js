@@ -4,10 +4,13 @@ import ActivityLog from '../models/ActivityLog.js';
 import AppError from '../utils/AppError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 
-const cookieOptions = () => ({
-  httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax',
-  maxAge: 7 * 24 * 60 * 60 * 1000, path: '/'
+const cookieSecurityOptions = () => ({
+  httpOnly: true,
+  secure: process.env.NODE_ENV === 'production',
+  sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+  path: '/'
 });
+const cookieOptions = () => ({ ...cookieSecurityOptions(), maxAge: 7 * 24 * 60 * 60 * 1000 });
 function issueToken(user, res) {
   const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN || '7d' });
   res.cookie('token', token, cookieOptions());
@@ -32,7 +35,7 @@ export const login = asyncHandler(async (req, res) => {
 });
 
 export const logout = (req, res) => {
-  res.clearCookie('token', { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/' });
+  res.clearCookie('token', cookieSecurityOptions());
   res.json({ success: true, message: 'Signed out' });
 };
 
