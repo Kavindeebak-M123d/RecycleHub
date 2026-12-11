@@ -13,7 +13,10 @@ if (import.meta.env.PROD) {
   }
 }
 
-export const apiBase = configuredApiBase || 'http://localhost:5000/api';
+const configuredApiRoot = (configuredApiBase || 'http://localhost:5000/api').replace(/\/+$/, '');
+export const apiBase = configuredApiRoot.toLowerCase().endsWith('/api')
+  ? configuredApiRoot
+  : `${configuredApiRoot}/api`;
 export const apiOrigin = new URL(apiBase, window.location.origin).origin;
 
 const api = axios.create({
