@@ -4,7 +4,8 @@ import AppError from '../utils/AppError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 
 export const protect = asyncHandler(async (req, res, next) => {
-  const token = req.cookies?.token || req.headers.authorization?.replace(/^Bearer\s+/i, '');
+  const bearerToken = req.headers.authorization?.match(/^Bearer\s+(.+)$/i)?.[1];
+  const token = bearerToken || req.cookies?.token;
   if (!token) throw new AppError('Authentication required', 401);
   let payload;
   try { payload = jwt.verify(token, process.env.JWT_SECRET); }

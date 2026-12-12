@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import api from '../services/api.js';
+import api, { setAuthToken } from '../services/api.js';
 
 const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
@@ -13,16 +13,23 @@ export function AuthProvider({ children }) {
   const value = useMemo(() => ({
     user, loading,
     async login(credentials) {
+      setAuthToken(null);
       const { data } = await api.post('/auth/login', credentials);
+      setAuthToken(data.token);
       setUser(data.user);
       return data.user;
     },
     async register(values) {
+      setAuthToken(null);
       const { data } = await api.post('/auth/register', values);
+      setAuthToken(data.token);
       setUser(data.user);
       return data.user;
     },
-    async logout() { await api.post('/auth/logout'); setUser(null); },
+    async logout() {
+      try { await api.post('/auth/logout'); }
+      finally { setAuthToken(null); setUser(null); }
+    },
     async refresh() { const { data } = await api.get('/auth/me'); setUser(data.user); }
   }), [user, loading]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

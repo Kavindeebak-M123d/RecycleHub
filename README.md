@@ -20,7 +20,7 @@ ReCycleHub/
 From this directory:
 
 1. Copy `backend/.env.example` to `backend/.env`. Replace the `MONGODB_URI` placeholder with your Atlas connection string and keep the database name `recyclehub` in its path. Also set a random `JWT_SECRET` of at least 32 characters and the frontend URL.
-2. Set `VITE_API_URL` in `frontend/.env` to the API URL ending in `/api` (use `http://localhost:5000/api` for local development).
+2. For local development, set `VITE_API_URL` in `frontend/.env` to `http://localhost:5000/api`. Production uses the same-origin `/api` Vercel rewrite.
 3. Install and start:
 
 ```bash
@@ -80,7 +80,7 @@ The frontend build is written to `frontend/dist`.
 
 - MongoDB must be available; the API exits with an explicit startup error if it cannot connect.
 - Uploaded images are stored locally under `backend/uploads` and are excluded from Git. For a multi-instance production deployment, replace local storage with an authenticated object-storage provider.
-- This starter includes backend validation, bcrypt password hashing, JWT HttpOnly cookies, role authorization, Helmet, CORS allowlisting, API rate limiting and restricted image upload types/size. Deploy behind HTTPS and configure secrets and origin allowlists for your environment.
+- This starter includes backend validation, bcrypt password hashing, JWT Bearer authentication with an HttpOnly cookie fallback, role authorization, Helmet, CORS allowlisting, API rate limiting and restricted image upload types/size. Deploy behind HTTPS and configure secrets and origin allowlists for your environment.
 
 ## Render and Vercel deployment
 
@@ -99,6 +99,6 @@ The frontend build is written to `frontend/dist`.
 - Framework preset: Vite
 - Build command: `npm run build`
 - Output directory: `dist`
-- Set `VITE_API_URL` to the Render API URL ending in `/api`, then redeploy.
+- No production `VITE_API_URL` is needed. The Vercel `/api/*` rewrite proxies requests to the Render API on the frontend's origin.
 
-The frontend production build rejects a missing or localhost `VITE_API_URL`. The backend enables credentialed CORS only for `CLIENT_URL` in production and uses secure cross-site authentication cookies. Keep uploaded image persistence in mind: Render's local filesystem is ephemeral unless persistent storage or object storage is configured.
+The backend requires `CLIENT_URL` to match the deployed frontend origin and uses it for credentialed CORS. Keep uploaded image persistence in mind: Render's local filesystem is ephemeral unless persistent storage or object storage is configured.

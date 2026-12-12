@@ -7,7 +7,7 @@ import ListingCard from '../components/ListingCard.jsx';
 import { useToast } from '../components/Toast.jsx';
 
 export default function Dashboard() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const toast = useToast();
   const [stats, setStats] = useState(null);
   const [recent, setRecent] = useState([]);
@@ -15,6 +15,7 @@ export default function Dashboard() {
   const [adminStats, setAdminStats] = useState(null);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
+    if (authLoading || !user) return;
     Promise.all([
       api.get(user?.role === 'admin' ? '/users/admin/overview' : '/users/dashboard'),
       api.get('/listings?limit=3')
@@ -23,7 +24,7 @@ export default function Dashboard() {
       else { setStats(data.data.stats); setRecent(data.data.recent); }
       setFeatured(items.data.listings);
     }).catch((error) => toast(error.message, 'error')).finally(() => setLoading(false));
-  }, [user, toast]);
+  }, [authLoading, user, toast]);
   if (loading) return <div className="screen-loading"><span className="spinner" /> Gathering your impact…</div>;
   if (user?.role === 'admin') return <AdminDashboard stats={adminStats} />;
   const collector = user?.role === 'collector';
