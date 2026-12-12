@@ -1,9 +1,27 @@
 import axios from 'axios';
 
 const configuredApiBase = import.meta.env.VITE_API_URL?.trim();
-const configuredApiRoot = import.meta.env.PROD
-  ? '/api'
-  : (configuredApiBase || 'http://localhost:5000/api').replace(/\/+$/, '');
+if (import.meta.env.PROD) {
+  if (!configuredApiBase) {
+    throw new Error('Set VITE_API_URL to the deployed API URL or /api proxy path before building for production.');
+  }
+  if (configuredApiBase.startsWith('/') && !/^\/api\/?$/.test(configuredApiBase)) {
+    throw new Error('Production VITE_API_URL must be an absolute API URL or start with /api.');
+  }
+  if (!configuredApiBase.startsWith('/')) {
+    let apiUrl;
+    try {
+      apiUrl = new URL(configuredApiBase);
+    } catch {
+      throw new Error('Production VITE_API_URL must be a valid absolute URL or /api.');
+    }
+    if (!['http:', 'https:'].includes(apiUrl.protocol) || apiUrl.username || apiUrl.password || apiUrl.search || apiUrl.hash || ['localhost', '127.0.0.1', '[::1]'].includes(apiUrl.hostname.toLowerCase()) || apiUrl.hostname.toLowerCase().endsWith('.localhost')) {
+      throw new Error('Production VITE_API_URL must be a deployed HTTP(S) API URL without embedded credentials, query, or hash.');
+    }
+  }
+}
+
+const configuredApiRoot = (configuredApiBase || 'http://localhost:5000/api').replace(/\/+$/, '');
 export const apiBase = configuredApiRoot.toLowerCase().endsWith('/api')
   ? configuredApiRoot
   : `${configuredApiRoot}/api`;
